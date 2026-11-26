@@ -1,0 +1,9 @@
+{
+  "name": "agy-thinking-translator",
+  "version": "1.0.0",
+  "description": "Zero-intrusion floating thinking translator for Antigravity",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs"
+  }
+}

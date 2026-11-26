@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" id="metaThemeColor" content="#ffffff" />
+  <title>AGY 思考翻译</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Microsoft YaHei,sans-serif' font-size='17' font-weight='700' fill='%23ffffff'%3E%E8%AF%91%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-theme="light">
+  <!-- 折叠胶囊态 -->
+  <button id="pillView" class="pill-view" type="button" title="点击展开悬浮窗">
+    <span class="pill-dot"></span>
+    <span class="pill-label" id="pillLabel">译 · 实时追踪</span>
+  </button>
+
+  <!-- 完整悬浮窗视图 -->
+  <div id="appShell" class="app-shell">
+    <!-- 单行紧凑工具栏 -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <span class="drag-handle" title="按住拖动窗口">
+          <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.1"/><circle cx="7.5" cy="2.5" r="1.1"/><circle cx="2.5" cy="7" r="1.1"/><circle cx="7.5" cy="7" r="1.1"/><circle cx="2.5" cy="11.5" r="1.1"/><circle cx="7.5" cy="11.5" r="1.1"/></svg>
+        </span>
+        <span class="live-dot" id="liveDot" title="SSE 实时连接中"></span>
+        <div class="session-wrap">
+          <select id="sessionSelect" class="session-select" title="选择追踪的会话">
+            <option value="__auto__">自动跟随最新会话</option>
+          </select>
+          <svg class="select-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnTheme" class="icon-btn" type="button" title="切换浅色 / 深色主题">
+          <!-- Sun / Moon 由 JS 同步或默认图标 -->
+          <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon-moon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="btnPin" class="icon-btn" type="button" title="切换：跟随 AGY / 全局置顶">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        </button>
+        <button id="btnFold" class="icon-btn" type="button" title="折叠为悬浮胶囊">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+        <button id="btnSettings" class="icon-btn" type="button" title="翻译与代理设置">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>
+        </button>
+        <button id="btnClose" class="icon-btn icon-close" type="button" title="关闭悬浮窗">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 设置抽屉 -->
+    <section id="settingsPanel" class="settings-panel hidden">
+      <div class="settings-grid">
+        <label class="field">
+          <div class="field-row">
+            <span>窗口透明度（伪透明悬浮）</span>
+            <span id="cfgOpacityVal" class="range-val">100%</span>
+          </div>
+          <input id="cfgOpacity" type="range" min="35" max="100" step="1" value="100" />
+        </label>
+
+        <label class="field">
+          <span>翻译引擎</span>
+          <select id="cfgProvider">
+            <option value="google_gtx">Google GTX（免费免 Key）</option>
+            <option value="openai_compatible">OpenAI 兼容 API（Gemini / DeepSeek / Ollama）</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>代理模式</span>
+          <select id="cfgProxyMode">
+            <option value="system">自动跟随 Windows 系统代理</option>
+            <option value="direct">直连（不用代理）</option>
+            <option value="custom">自定义代理地址</option>
+          </select>
+        </label>
+
+        <label class="field hidden" id="fieldCustomProxy">
+          <span>自定义代理 URL</span>
+          <input id="cfgCustomProxy" type="text" placeholder="http://127.0.0.1:7890" />
+        </label>
+
+        <div id="aiFields" class="ai-fields hidden">
+          <label class="field">
+            <span>API Endpoint</span>
+            <input id="cfgAiEndpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" />
+          </label>
+          <label class="field">
+            <span>API Key（本地保存）</span>
+            <input id="cfgAiApiKey" type="password" autocomplete="off" placeholder="sk-... / AIza..." />
+          </label>
+          <label class="field">
+            <span>模型名称</span>
+            <input id="cfgAiModel" type="text" placeholder="gpt-4o-mini / gemini-2.5-flash" />
+          </label>
+          <label class="field">
+            <span>翻译提示词 (System Prompt)</span>
+            <textarea id="cfgAiPrompt" rows="2"></textarea>
+          </label>
+        </div>
+
+        <div class="settings-actions">
+          <button id="btnTestTranslate" class="btn-secondary" type="button">测试翻译</button>
+          <button id="btnSaveSettings" class="btn-primary" type="button">保存设置</button>
+        </div>
+        <div id="settingsFeedback" class="settings-feedback"></div>
+      </div>
+    </section>
+
+    <!-- 思考卡片流 -->
+    <main id="cardsContainer" class="cards-container">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">译</div>
+        <div class="empty-title">正在等待思考记录…</div>
+        <div class="empty-desc">在 Antigravity 里发起对话后，模型的思考摘要会自动翻译并显示在这里。</div>
+      </div>
+    </main>
+
+    <!-- 悬浮回到底部圆按钮 -->
+    <button id="btnScrollBottom" class="scroll-bottom-fab hidden" type="button" title="回到底部最新一条">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+    </button>
+
+    <!-- 极薄状态栏 -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="mode-badge" id="modeBadge">跟随 AGY</span>
+        <span id="statusEngine">Google GTX</span>
+      </div>
+      <span id="statusProxy">代理: 自动</span>
+    </footer>
+
+    <!-- 边缘缩放热区 -->
+    <div class="resize-edge resize-left" data-resize="left"></div>
+    <div class="resize-edge resize-right" data-resize="right"></div>
+    <div class="resize-edge resize-bottom" data-resize="bottom"></div>
+    <div class="resize-corner resize-bl" data-resize="bl"></div>
+    <div class="resize-corner resize-br" data-resize="br" title="拖动调整窗口大小"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
